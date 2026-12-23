@@ -93,6 +93,78 @@ class AdminTenantController extends Controller
     }
 
     /**
+     * Approve a tenant registration (FR-03, BR-02).
+     */
+    public function approve(int $id): JsonResponse
+    {
+        $tenant = TenantProfile::query()
+            ->with('user')
+            ->withCount('foods')
+            ->find($id);
+
+        if (! $tenant) {
+            return response()->json([
+                'message' => 'Data tenant tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($tenant->approval_status === TenantProfile::STATUS_APPROVED) {
+            return response()->json([
+                'message' => 'Tenant sudah berstatus disetujui.',
+                'data' => $this->formatTenant($tenant),
+            ], 422);
+        }
+
+        $tenant->update([
+            'approval_status' => TenantProfile::STATUS_APPROVED,
+            'approved_at' => now(),
+        ]);
+
+        $tenant->refresh()->load('user')->loadCount('foods');
+
+        return response()->json([
+            'message' => "Tenant {$tenant->nama_gerai} berhasil disetujui.",
+            'data' => $this->formatTenant($tenant),
+        ]);
+    }
+
+    /**
+     * Reject a tenant registration (FR-03, BR-02).
+     */
+    public function reject(int $id): JsonResponse
+    {
+        $tenant = TenantProfile::query()
+            ->with('user')
+            ->withCount('foods')
+            ->find($id);
+
+        if (! $tenant) {
+            return response()->json([
+                'message' => 'Data tenant tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($tenant->approval_status === TenantProfile::STATUS_REJECTED) {
+            return response()->json([
+                'message' => 'Tenant sudah berstatus ditolak.',
+                'data' => $this->formatTenant($tenant),
+            ], 422);
+        }
+
+        $tenant->update([
+            'approval_status' => TenantProfile::STATUS_REJECTED,
+            'approved_at' => null,
+        ]);
+
+        $tenant->refresh()->load('user')->loadCount('foods');
+
+        return response()->json([
+            'message' => "Pendaftaran tenant {$tenant->nama_gerai} telah ditolak.",
+            'data' => $this->formatTenant($tenant),
+        ]);
+    }
+
+    /**
      * Format tenant profile payload consistently.
      *
      * @return array<string, mixed>
