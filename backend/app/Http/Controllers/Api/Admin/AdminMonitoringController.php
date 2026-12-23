@@ -89,4 +89,70 @@ class AdminMonitoringController extends Controller
             ],
         ]);
     }
+
+    /**
+     * List all food items belonging to a specific tenant for Admin detail monitoring (FR-10).
+     */
+    public function tenantFoods(int $tenantId): JsonResponse
+    {
+        $tenant = TenantProfile::query()
+            ->with([
+                'user',
+                'foods' => fn ($query) => $query
+                    ->orderByRaw("CASE status WHEN 'tersedia' THEN 0 WHEN 'habis' THEN 1 ELSE 2 END")
+                    ->orderBy('pickup_deadline'),
+            ])
+            ->find($tenantId);
+
+        if (! $tenant) {
+            return response()->json([
+                'message' => 'Data tenant tidak ditemukan.',
+            ], 404);
+        }
+
+        $activeFoods = $tenant->foods->filter(
+            fn (Food $food) => $food->status === Food::STATUS_TERSEDIA && $food->stok > 0
+        );
+
+        $foodsPayload = $tenant->foods->map(function (Food $food) use ($tenant) {
+            $imageUrl = $food->image_url;
+            if ($imageUrl && ! str_starts_with($imageUrl, 'http://') && ! str_starts_with($imageUrl, 'https://')) {
+                $imageUrl = asset('storage/'.ltrim($imageUrl, '/'));
+            }
+
+            return [
+                'food_id' => $food->id,
+                'tenant_id' => $tenant->id,
+                'nama_gerai' => $tenant->nama_gerai,
+                'nama' => $food->nama,
+                'deskripsi' => $food->deskripsi,
+                'kategori' => $food->kategori,
+                'image_url' => $imageUrl,
+                'harga' => $food->harga,
+                'harga_diskon' => $food->harga_diskon,
+                'diskon_persen' => $food->diskon_persen,
+                'stok' => $food->stok,
+                'pickup_deadline' => $food->pickup_deadline?->toIso8601String(),
+                'status' => $food->status,
+            ];
+        })->values();
+
+        return response()->json([
+            'message' => 'Daftar menu tenant berhasil diambil.',
+            'data' => [
+                'tenant' => [
+                    'tenant_id' => $tenant->id,
+                    'nama_gerai' => $tenant->nama_gerai,
+                    'lokasi_tenant' => $tenant->lokasi_tenant,
+                    'approval_status' => $tenant->approval_status,
+                    'no_hp' => $tenant->user?->no_hp ?? '-',
+                    'nama_pemilik' => $tenant->user?->nama ?? '-',
+                    'menu_aktif_count' => $activeFoods->count(),
+                    'total_stok' => (int) $activeFoods->sum('stok'),
+                    'max_discount_percent' => (int) ($activeFoods->max(fn (Food $food) => $food->diskon_persen) ?? 0),
+                ],
+                'foods' => $foodsPayload,
+            ],
+        ]);
+    }
 }
