@@ -5,9 +5,7 @@ import 'views/page_admin.dart';
 /// Entry point khusus testing lokal untuk peran Admin Teknis.
 ///
 /// Jalankan dengan:
-/// flutter run -t lib/main_admin_dev.dart \
-///   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api \
-///   --dart-define=ADMIN_TOKEN=<TOKEN_DARI_PHP_ARTISAN_TINKER>
+/// `flutter run -t lib/main_admin_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api --dart-define=ADMIN_TOKEN=TOKEN_TINKER`
 void main() {
   runApp(const ReFoodAdminDevApp());
 }
