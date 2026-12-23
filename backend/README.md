@@ -1,58 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ReFood Backend API (Laravel + Sanctum + MySQL 8.0)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend REST API untuk modul **Admin Teknis** aplikasi **ReFood** (sesuai `prd_refood.md`).
 
-## About Laravel
+> **Catatan:** Endpoint autentikasi (`/login`, `/register`, `/logout`) tidak dibuat di modul ini karena dikerjakan oleh anggota tim lain. Pengujian lokal menggunakan Bearer Token Sanctum yang di-generate melalui `php artisan tinker`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Setup Lokal
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Prasyarat
+- PHP >= 8.3
+- Composer
+- MySQL 8.0+ (mis. melalui Laragon / XAMPP)
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### Langkah Instalasi
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pastikan konfigurasi MySQL di `backend/.env` sesuai:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=refood
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Contributing
+Buat database `refood` di MySQL, lalu jalankan migration & seeder (atau import `database/refood.sql`):
+```bash
+php artisan migrate:fresh --seed
+php artisan storage:link
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Jalankan server API lokal:
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 2. Generate Bearer Token Admin via `php artisan tinker`
 
-## Security Vulnerabilities
+Akun default dari `AdminDemoSeeder`:
+- **Admin:** `admin@refood.ac.id` / `password123` (role: `admin`)
+- **Tenant (Approved):** `kantin.tult@refood.ac.id`, `asramaputra@refood.ac.id`, `kedaikopi@refood.ac.id`, `busri.kantin@refood.ac.id`
+- **Tenant (Pending):** `baksomasjaya@refood.ac.id`, `rotibakar@refood.ac.id`
+- **Tenant (Rejected):** `cemilankilat@refood.ac.id`
+- **Konsumen:** `andi.wijaya@student.ac.id` (dan 3 akun lainnya)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Untuk membuat Bearer Token Admin untuk Postman atau `lib/main_admin_dev.dart`:
 
-## License
+```bash
+php artisan tinker
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Lalu jalankan perintah berikut di dalam shell Tinker:
+```php
+$admin = \App\Models\User::where('email', 'admin@refood.ac.id')->first();
+$admin->createToken('admin-postman')->plainTextToken;
+```
+
+Salin string token yang muncul (format `1|xxxxxxxxxxxxxxxxxxxx`), lalu gunakan pada header HTTP:
+```http
+Authorization: Bearer <TOKEN_HASIL_TINKER>
+Accept: application/json
+```
+
+Untuk menguji penolakan akses (`403 Forbidden`) menggunakan role non-admin, buat token konsumen:
+```php
+$consumer = \App\Models\User::where('role', 'konsumen')->first();
+$consumer->createToken('consumer-test')->plainTextToken;
+```
+
+---
+
+## 3. Daftar Endpoint API Admin (`/api/admin/*`)
+
+Seluruh endpoint di bawah ini diproteksi oleh middleware `auth:sanctum` dan `admin` (`EnsureUserIsAdmin`).
+
+| Method | Endpoint | Deskripsi |
+| :--- | :--- | :--- |
+| `GET` | `/api/admin/monitoring/overview` | Statistik ringkasan (`Menu Aktif`, `Stok Makanan`, `Total Pesanan`, `Keberhasilan`, `Jumlah Kantin`), `Status Pesanan Real-time` (`Menunggu`, `Diproses`, `Selesai`, `Dibatalkan`), dan daftar kantin/tenant terhubung dengan ringkasan menu & diskon tertinggi. |
+| `GET` | `/api/admin/monitoring/tenants/{tenantId}/foods` | Info detail tenant dan seluruh daftar menu miliknya beserta `harga`, `harga_diskon`, `diskon_persen`, `stok`, `pickup_deadline`, `kategori`, `image_url`, dan `status`. |
+| `GET` | `/api/admin/tenants` | Daftar pendaftaran tenant beserta ringkasan jumlah per status. Mendukung query `?status=pending\|approved\|rejected` dan `?search=...`. |
+| `GET` | `/api/admin/tenants/{id}` | Detail pendaftaran tenant (`nama_gerai`, `lokasi_tenant`, `no_hp`, nama & email pemilik, `approval_status`). |
+| `PATCH` | `/api/admin/tenants/{id}/approve` | Menyetujui pendaftaran tenant (`approval_status = approved`, mengisi `approved_at`). |
+| `PATCH` | `/api/admin/tenants/{id}/reject` | Menolak pendaftaran tenant (`approval_status = rejected`). |
+| `GET` | `/api/admin/users` | Daftar pengguna (`tenant` & `konsumen`) dengan ringkasan total. Mendukung query `?role=tenant\|konsumen` dan `?search=...`. |
+
+---
+
+## 4. Menjalankan Automated Feature Tests
+
+```bash
+php artisan test
+```
