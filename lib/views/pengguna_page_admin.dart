@@ -97,7 +97,10 @@ class _PenggunaPageState extends State<PenggunaPage> {
     } on AdminApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.redUrgent),
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.redUrgent,
+        ),
       );
     } catch (_) {
       if (!mounted) return;
@@ -152,9 +155,7 @@ class _PenggunaPageState extends State<PenggunaPage> {
             ),
           ),
           const SizedBox(width: 4),
-          Expanded(
-            child: _subTabButton(index: 1, label: 'Semua Pengguna'),
-          ),
+          Expanded(child: _subTabButton(index: 1, label: 'Semua Pengguna')),
         ],
       ),
     );
