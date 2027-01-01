@@ -74,19 +74,21 @@ class AuthRoleSelector extends StatelessWidget {
     super.key,
     required this.role,
     required this.onChanged,
+    this.roles = const [UserRole.tenant, UserRole.buyer],
   });
 
   final UserRole role;
   final ValueChanged<UserRole> onChanged;
+  final List<UserRole> roles;
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: UserRole.values.map((option) {
+      children: roles.map((option) {
         final selected = option == role;
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(right: option == UserRole.tenant ? 8 : 0),
+            padding: EdgeInsets.only(right: option == roles.last ? 0 : 8),
             child: OutlinedButton(
               onPressed: () => onChanged(option),
               style: OutlinedButton.styleFrom(

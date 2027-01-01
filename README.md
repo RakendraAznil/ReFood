@@ -1,17 +1,20 @@
-# refood
+# ReFood
 
-A new Flutter project.
+ReFood is a Flutter demo for connecting campus food tenants with customers who want discounted surplus food.
 
-## Getting Started
+## Current login and tenant flow
 
-This project is a starting point for a Flutter application.
+- Register as a customer or tenant with a name, email, phone number, and password.
+- Tenant registration also requires a store name and location. New tenant accounts wait for admin approval before opening the catalog.
+- The admin review page can approve or reject pending tenant registrations.
+- Approved tenants can manage a local food catalog; customer accounts open the customer home page.
+- Sign-in checks the email, password, and selected account role.
 
-A few resources to get you started if this is your first Flutter project:
+The current authentication and catalog data are held in app memory and reset when the app restarts. This is a frontend demo, not production authentication. The PRD's Laravel API, Sanctum tokens, database persistence, and server-side role authorization still need to be implemented in the backend.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Demo admin account
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Email: `admin@refood.test`
+- Password: `admin123`
+
+Run the app with `flutter run` from this directory.
