@@ -23,6 +23,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _locationController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmationController = TextEditingController();
@@ -32,6 +33,7 @@ class _RegisterPageState extends State<RegisterPage> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _locationController.dispose();
     _passwordController.dispose();
     _confirmationController.dispose();
@@ -45,6 +47,7 @@ class _RegisterPageState extends State<RegisterPage> {
       email: _emailController.text,
       password: _passwordController.text,
       role: _role,
+      phone: _phoneController.text,
       location: _role == UserRole.tenant ? _locationController.text : null,
     );
     widget.onRegistered(user);
@@ -97,6 +100,17 @@ class _RegisterPageState extends State<RegisterPage> {
                       return 'Masukkan email yang valid';
                     return null;
                   },
+                ),
+                const SizedBox(height: 13),
+                AuthField(
+                  controller: _phoneController,
+                  label: 'Nomor HP / WhatsApp',
+                  hint: 'contoh: 081234567890',
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nomor HP/WhatsApp wajib diisi'
+                      : null,
                 ),
                 if (_role == UserRole.tenant) ...[
                   const SizedBox(height: 13),
