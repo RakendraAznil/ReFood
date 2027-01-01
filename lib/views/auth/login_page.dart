@@ -25,7 +25,6 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  UserRole _role = UserRole.tenant;
 
   @override
   void dispose() {
@@ -40,7 +39,6 @@ class _LoginPageState extends State<LoginPage> {
       final user = widget.controller.signIn(
         email: _emailController.text,
         password: _passwordController.text,
-        role: _role,
       );
       widget.onAuthenticated(user);
     } on AuthException catch (error) {
@@ -85,17 +83,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const Text(
-                      'Masuk sebagai',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    AuthRoleSelector(
-                      role: _role,
-                      roles: UserRole.values,
-                      onChanged: (role) => setState(() => _role = role),
-                    ),
-                    const SizedBox(height: 22),
                     AuthField(
                       controller: _emailController,
                       label: 'Email',

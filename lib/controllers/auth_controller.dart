@@ -24,19 +24,13 @@ class AuthController extends ChangeNotifier {
       )
       .toList(growable: false);
 
-  AppUser signIn({
-    required String email,
-    required String password,
-    required UserRole role,
-  }) {
+  AppUser signIn({required String email, required String password}) {
     final normalizedEmail = _normalizeEmail(email);
     final account = _accounts[normalizedEmail];
-    if (account == null ||
-        account.password != password ||
-        account.user.role != role) {
-      throw const AuthException('Email, password, atau tipe akun tidak cocok.');
+    if (account == null || account.password != password) {
+      throw const AuthException('Email atau password tidak cocok.');
     }
-    if (role == UserRole.tenant &&
+    if (account.user.role == UserRole.tenant &&
         account.user.approvalStatus != TenantApprovalStatus.approved) {
       final message =
           account.user.approvalStatus == TenantApprovalStatus.pending
