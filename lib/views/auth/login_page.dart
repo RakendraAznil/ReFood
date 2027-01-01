@@ -36,12 +36,18 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final user = widget.controller.signIn(
-      email: _emailController.text,
-      password: _passwordController.text,
-      role: _role,
-    );
-    widget.onAuthenticated(user);
+    try {
+      final user = widget.controller.signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+        role: _role,
+      );
+      widget.onAuthenticated(user);
+    } on AuthException catch (error) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    }
   }
 
   @override
@@ -99,8 +105,10 @@ class _LoginPageState extends State<LoginPage> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Email wajib diisi';
                         }
-                        if (!value.contains('@'))
+                        final email = value.trim();
+                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
                           return 'Masukkan email yang valid';
+                        }
                         return null;
                       },
                     ),
