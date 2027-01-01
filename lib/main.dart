@@ -6,6 +6,7 @@ import 'models/app_user.dart';
 import 'views/auth/login_page.dart';
 import 'views/auth/register_page.dart';
 import 'views/tenant/tenant_catalog_page.dart';
+import 'views/tenant/tenant_pending_page.dart';
 import 'views/widgets/user/home_page_user.dart';
 
 void main() {
@@ -32,13 +33,17 @@ class _ReFoodAppState extends State<ReFoodApp> {
   }
 
   void _openHome(AppUser user) {
-    final Widget page = user.role == UserRole.tenant
-        ? TenantCatalogPage(
+    final Widget page = switch (user.role) {
+      UserRole.tenant when user.approvalStatus != TenantApprovalStatus.approved =>
+        TenantPendingPage(user: user, onLogout: _logout),
+      UserRole.tenant => TenantCatalogPage(
             user: user,
             controller: _catalogController,
             onLogout: _logout,
-          )
-        : const HomePageUser();
+          ),
+      UserRole.buyer => const HomePageUser(),
+      UserRole.admin => const HomePageUser(),
+    };
 
     _navigatorKey.currentState?.pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => page),
