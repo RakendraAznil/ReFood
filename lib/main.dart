@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/tenant_catalog_controller.dart';
 import 'models/app_user.dart';
+import 'views/admin/tenant_approval_page.dart';
 import 'views/auth/login_page.dart';
 import 'views/auth/register_page.dart';
 import 'views/tenant/tenant_catalog_page.dart';
@@ -42,7 +43,10 @@ class _ReFoodAppState extends State<ReFoodApp> {
             onLogout: _logout,
           ),
       UserRole.buyer => const HomePageUser(),
-      UserRole.admin => const HomePageUser(),
+      UserRole.admin => TenantApprovalPage(
+        controller: _authController,
+        onLogout: _logout,
+      ),
     };
 
     _navigatorKey.currentState?.pushAndRemoveUntil(
