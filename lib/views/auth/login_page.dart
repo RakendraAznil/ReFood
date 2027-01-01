@@ -92,6 +92,7 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 8),
                     AuthRoleSelector(
                       role: _role,
+                      roles: UserRole.values,
                       onChanged: (role) => setState(() => _role = role),
                     ),
                     const SizedBox(height: 22),
