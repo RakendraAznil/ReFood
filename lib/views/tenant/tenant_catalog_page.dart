@@ -30,15 +30,21 @@ class _TenantCatalogPageState extends State<TenantCatalogPage> {
       MaterialPageRoute<void>(
         builder: (_) => FoodFormPage(
           food: food,
-          onSave: (name, price, stock) {
+          onSave: (name, price, stock, imageBytes) {
             if (food == null) {
-              widget.controller.addFood(name: name, price: price, stock: stock);
+              widget.controller.addFood(
+                name: name,
+                price: price,
+                stock: stock,
+                imageBytes: imageBytes,
+              );
             } else {
               widget.controller.updateFood(
                 food.id,
                 name: name,
                 price: price,
                 stock: stock,
+                imageBytes: imageBytes,
               );
             }
           },
@@ -259,7 +265,17 @@ class _FoodTile extends StatelessWidget {
             color: const Color(0xFFE8F8F0),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.fastfood, color: AppColors.primary),
+          child: food.imageBytes == null
+              ? const Icon(Icons.fastfood, color: AppColors.primary)
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.memory(
+                    food.imageBytes!,
+                    fit: BoxFit.cover,
+                    width: 52,
+                    height: 52,
+                  ),
+                ),
         ),
         title: Text(
           food.name,

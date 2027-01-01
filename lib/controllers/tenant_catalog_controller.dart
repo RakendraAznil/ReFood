@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/tenant_food.dart';
@@ -8,9 +10,20 @@ class TenantCatalogController extends ChangeNotifier {
 
   int get totalSalesToday => 0;
 
-  void addFood({required String name, required int price, required int stock}) {
+  void addFood({
+    required String name,
+    required int price,
+    required int stock,
+    Uint8List? imageBytes,
+  }) {
     foods.add(
-      TenantFood(id: _nextId++, name: name.trim(), price: price, stock: stock),
+      TenantFood(
+        id: _nextId++,
+        name: name.trim(),
+        price: price,
+        stock: stock,
+        imageBytes: imageBytes,
+      ),
     );
     notifyListeners();
   }
@@ -20,6 +33,7 @@ class TenantCatalogController extends ChangeNotifier {
     required String name,
     required int price,
     required int stock,
+    Uint8List? imageBytes,
   }) {
     final index = foods.indexWhere((food) => food.id == id);
     if (index == -1) return;
@@ -28,6 +42,7 @@ class TenantCatalogController extends ChangeNotifier {
       name: name.trim(),
       price: price,
       stock: stock,
+      imageBytes: imageBytes,
     );
     notifyListeners();
   }
