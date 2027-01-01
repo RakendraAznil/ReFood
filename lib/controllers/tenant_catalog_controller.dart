@@ -14,6 +14,7 @@ class TenantCatalogController extends ChangeNotifier {
     required String name,
     required int price,
     required int stock,
+    String? storeName,
     Uint8List? imageBytes,
   }) {
     foods.add(
@@ -22,6 +23,7 @@ class TenantCatalogController extends ChangeNotifier {
         name: name.trim(),
         price: price,
         stock: stock,
+        storeName: storeName,
         imageBytes: imageBytes,
       ),
     );
@@ -33,6 +35,7 @@ class TenantCatalogController extends ChangeNotifier {
     required String name,
     required int price,
     required int stock,
+    String? storeName,
     Uint8List? imageBytes,
   }) {
     final index = foods.indexWhere((food) => food.id == id);
@@ -42,6 +45,7 @@ class TenantCatalogController extends ChangeNotifier {
       name: name.trim(),
       price: price,
       stock: stock,
+      storeName: storeName,
       imageBytes: imageBytes,
     );
     notifyListeners();

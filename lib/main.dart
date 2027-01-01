@@ -43,7 +43,7 @@ class _ReFoodAppState extends State<ReFoodApp> {
         controller: _catalogController,
         onLogout: _logout,
       ),
-      UserRole.buyer => const HomePageUser(),
+      UserRole.buyer => HomePageUser(catalogController: _catalogController),
       UserRole.admin => TenantApprovalPage(
         controller: _authController,
         onLogout: _logout,

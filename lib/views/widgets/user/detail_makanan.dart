@@ -56,7 +56,17 @@ class DetailMakanan extends StatelessWidget {
           width: double.infinity,
           height: 270,
           color: makanan.warnaBg,
-          child: makanan.gambar != null
+          child: makanan.gambarBytes != null
+              ? Image.memory(
+                  makanan.gambarBytes!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    makanan.icon,
+                    size: 90,
+                    color: AppColors.primaryDark,
+                  ),
+                )
+              : makanan.gambar != null
               ? Image.network(
                   makanan.gambar!,
                   fit: BoxFit.cover,
@@ -85,25 +95,26 @@ class DetailMakanan extends StatelessWidget {
         ),
 
         // LABEL DISKON
-        Positioned(
-          bottom: 15,
-          left: 15,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: AppColors.redUrgent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Diskon ${makanan.diskon}%',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
+        if (makanan.diskon > 0)
+          Positioned(
+            bottom: 15,
+            left: 15,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.redUrgent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Diskon ${makanan.diskon}%',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -172,22 +183,29 @@ class DetailMakanan extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
-              const SizedBox(width: 10),
-              Text(
-                'Rp${makanan.hargaAsli}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textGray,
-                  decoration: TextDecoration.lineThrough,
+              if (makanan.diskon > 0) ...[
+                const SizedBox(width: 10),
+                Text(
+                  'Rp${makanan.hargaAsli}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textGray,
+                    decoration: TextDecoration.lineThrough,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
-          const SizedBox(height: 5),
-          Text(
-            'Hemat ${makanan.diskon}% dari harga asli',
-            style: const TextStyle(fontSize: 12, color: AppColors.primaryDark),
-          ),
+          if (makanan.diskon > 0) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Hemat ${makanan.diskon}% dari harga asli',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.primaryDark,
+              ),
+            ),
+          ],
         ],
       ),
     );

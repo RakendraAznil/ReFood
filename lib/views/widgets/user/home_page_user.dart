@@ -1,22 +1,31 @@
 import 'package:flutter/material.dart';
 
 import '/controllers/makanan_controller.dart';
+import '/controllers/tenant_catalog_controller.dart';
 import 'detail_makanan.dart';
 import '/models/makanan_model.dart';
 import '/utils/app_colors.dart';
 
 class HomePageUser extends StatefulWidget {
-  const HomePageUser({super.key});
+  const HomePageUser({super.key, required this.catalogController});
+
+  final TenantCatalogController catalogController;
 
   @override
   State<HomePageUser> createState() => _HomePageUserState();
 }
 
 class _HomePageUserState extends State<HomePageUser> {
-  final MakananController controller = MakananController();
+  late final MakananController controller;
   final TextEditingController searchController = TextEditingController();
 
   int selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = MakananController(widget.catalogController);
+  }
 
   @override
   void dispose() {
@@ -45,7 +54,7 @@ class _HomePageUserState extends State<HomePageUser> {
                     _searchBar(),
                     const SizedBox(height: 20),
                     const Text(
-                      'Makanan Diskon Hari Ini',
+                      'Makanan Tersedia',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -176,12 +185,14 @@ class _HomePageUserState extends State<HomePageUser> {
         final List<Makanan> makanan = controller.daftarMakanan;
 
         if (makanan.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(30),
+          return Padding(
+            padding: const EdgeInsets.all(30),
             child: Center(
               child: Text(
-                'Makanan tidak ditemukan',
-                style: TextStyle(color: AppColors.textGray),
+                widget.catalogController.foods.isEmpty
+                    ? 'Belum ada makanan yang tersedia dari gerai.'
+                    : 'Makanan tidak ditemukan',
+                style: const TextStyle(color: AppColors.textGray),
               ),
             ),
           );
@@ -237,7 +248,17 @@ class _HomePageUserState extends State<HomePageUser> {
               child: Container(
                 width: double.infinity,
                 color: makanan.warnaBg,
-                child: makanan.gambar != null
+                child: makanan.gambarBytes != null
+                    ? Image.memory(
+                        makanan.gambarBytes!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          makanan.icon,
+                          size: 55,
+                          color: AppColors.primaryDark,
+                        ),
+                      )
+                    : makanan.gambar != null
                     ? Image.network(
                         makanan.gambar!,
                         fit: BoxFit.cover,

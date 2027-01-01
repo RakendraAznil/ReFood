@@ -36,6 +36,7 @@ class _TenantCatalogPageState extends State<TenantCatalogPage> {
                 name: name,
                 price: price,
                 stock: stock,
+                storeName: widget.user.storeName ?? widget.user.name,
                 imageBytes: imageBytes,
               );
             } else {
@@ -44,6 +45,7 @@ class _TenantCatalogPageState extends State<TenantCatalogPage> {
                 name: name,
                 price: price,
                 stock: stock,
+                storeName: widget.user.storeName ?? widget.user.name,
                 imageBytes: imageBytes,
               );
             }

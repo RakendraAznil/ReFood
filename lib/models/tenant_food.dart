@@ -6,6 +6,7 @@ class TenantFood {
     required this.name,
     required this.price,
     required this.stock,
+    this.storeName,
     this.imageBytes,
   });
 
@@ -13,12 +14,14 @@ class TenantFood {
   final String name;
   final int price;
   final int stock;
+  final String? storeName;
   final Uint8List? imageBytes;
 
   TenantFood copyWith({
     String? name,
     int? price,
     int? stock,
+    String? storeName,
     Uint8List? imageBytes,
     bool clearImage = false,
   }) {
@@ -27,6 +30,7 @@ class TenantFood {
       name: name ?? this.name,
       price: price ?? this.price,
       stock: stock ?? this.stock,
+      storeName: storeName ?? this.storeName,
       imageBytes: clearImage ? null : imageBytes ?? this.imageBytes,
     );
   }

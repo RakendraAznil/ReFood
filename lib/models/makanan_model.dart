@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 class Makanan {
@@ -10,6 +12,7 @@ class Makanan {
   IconData icon;
   Color warnaBg;
   String? gambar;
+  Uint8List? gambarBytes;
 
   Makanan({
     required this.nama,
@@ -21,5 +24,6 @@ class Makanan {
     required this.icon,
     required this.warnaBg,
     this.gambar,
+    this.gambarBytes,
   });
 }
