@@ -61,8 +61,8 @@ class _TenantCatalogPageState extends State<TenantCatalogPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'ReFood',
+                        Text(
+                          widget.user.storeName ?? 'ReFood',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w800,
