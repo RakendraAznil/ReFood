@@ -24,6 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _storeNameController = TextEditingController();
   final _locationController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmationController = TextEditingController();
@@ -34,6 +35,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _storeNameController.dispose();
     _locationController.dispose();
     _passwordController.dispose();
     _confirmationController.dispose();
@@ -48,6 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
       password: _passwordController.text,
       role: _role,
       phone: _phoneController.text,
+      storeName: _role == UserRole.tenant ? _storeNameController.text : null,
       location: _role == UserRole.tenant ? _locationController.text : null,
     );
     widget.onRegistered(user);
@@ -113,6 +116,16 @@ class _RegisterPageState extends State<RegisterPage> {
                       : null,
                 ),
                 if (_role == UserRole.tenant) ...[
+                  const SizedBox(height: 13),
+                  AuthField(
+                    controller: _storeNameController,
+                    label: 'Nama Gerai',
+                    hint: 'masukkan nama gerai anda',
+                    textInputAction: TextInputAction.next,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Nama gerai wajib diisi'
+                        : null,
+                  ),
                   const SizedBox(height: 13),
                   AuthField(
                     controller: _locationController,
