@@ -44,16 +44,22 @@ class _RegisterPageState extends State<RegisterPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final user = widget.controller.register(
-      name: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
-      role: _role,
-      phone: _phoneController.text,
-      storeName: _role == UserRole.tenant ? _storeNameController.text : null,
-      location: _role == UserRole.tenant ? _locationController.text : null,
-    );
-    widget.onRegistered(user);
+    try {
+      final user = widget.controller.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+        role: _role,
+        phone: _phoneController.text,
+        storeName: _role == UserRole.tenant ? _storeNameController.text : null,
+        location: _role == UserRole.tenant ? _locationController.text : null,
+      );
+      widget.onRegistered(user);
+    } on AuthException catch (error) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    }
   }
 
   @override
