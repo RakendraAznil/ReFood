@@ -99,8 +99,10 @@ class _RegisterPageState extends State<RegisterPage> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Email wajib diisi';
                     }
-                    if (!value.contains('@'))
+                    final email = value.trim();
+                    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
                       return 'Masukkan email yang valid';
+                    }
                     return null;
                   },
                 ),
