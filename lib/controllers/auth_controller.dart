@@ -31,12 +31,15 @@ class AuthController extends ChangeNotifier {
   }) {
     final normalizedEmail = _normalizeEmail(email);
     final account = _accounts[normalizedEmail];
-    if (account == null || account.password != password || account.user.role != role) {
+    if (account == null ||
+        account.password != password ||
+        account.user.role != role) {
       throw const AuthException('Email, password, atau tipe akun tidak cocok.');
     }
     if (role == UserRole.tenant &&
         account.user.approvalStatus != TenantApprovalStatus.approved) {
-      final message = account.user.approvalStatus == TenantApprovalStatus.pending
+      final message =
+          account.user.approvalStatus == TenantApprovalStatus.pending
           ? 'Pendaftaran gerai masih menunggu persetujuan admin.'
           : 'Pendaftaran gerai ditolak. Hubungi admin untuk informasi lanjut.';
       throw AuthException(message);

@@ -107,7 +107,8 @@ class _LoginPageState extends State<LoginPage> {
                           return 'Email wajib diisi';
                         }
                         final email = value.trim();
-                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                            .hasMatch(email)) {
                           return 'Masukkan email yang valid';
                         }
                         return null;

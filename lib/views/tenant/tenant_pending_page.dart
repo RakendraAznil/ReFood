@@ -41,9 +41,14 @@ class TenantPendingPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                rejected ? 'Pendaftaran belum disetujui' : 'Menunggu persetujuan admin',
+                rejected
+                    ? 'Pendaftaran belum disetujui'
+                    : 'Menunggu persetujuan admin',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               Text(

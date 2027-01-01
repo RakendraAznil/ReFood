@@ -35,13 +35,14 @@ class _ReFoodAppState extends State<ReFoodApp> {
 
   void _openHome(AppUser user) {
     final Widget page = switch (user.role) {
-      UserRole.tenant when user.approvalStatus != TenantApprovalStatus.approved =>
+      UserRole.tenant
+          when user.approvalStatus != TenantApprovalStatus.approved =>
         TenantPendingPage(user: user, onLogout: _logout),
       UserRole.tenant => TenantCatalogPage(
-            user: user,
-            controller: _catalogController,
-            onLogout: _logout,
-          ),
+        user: user,
+        controller: _catalogController,
+        onLogout: _logout,
+      ),
       UserRole.buyer => const HomePageUser(),
       UserRole.admin => TenantApprovalPage(
         controller: _authController,

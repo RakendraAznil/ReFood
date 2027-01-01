@@ -88,9 +88,7 @@ class AuthRoleSelector extends StatelessWidget {
         final selected = option == role;
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(
-              right: option == roles.last ? 0 : 8,
-            ),
+            padding: EdgeInsets.only(right: option == roles.last ? 0 : 8),
             child: OutlinedButton(
               onPressed: () => onChanged(option),
               style: OutlinedButton.styleFrom(
