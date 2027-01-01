@@ -79,6 +79,34 @@ class AuthController extends ChangeNotifier {
     return user;
   }
 
+  void reviewTenant(String email, {required bool approve}) {
+    final normalizedEmail = _normalizeEmail(email);
+    final account = _accounts[normalizedEmail];
+    if (account == null || account.user.role != UserRole.tenant) {
+      throw const AuthException('Akun tenant tidak ditemukan.');
+    }
+    if (account.user.approvalStatus != TenantApprovalStatus.pending) {
+      throw const AuthException('Pendaftaran tenant sudah pernah ditinjau.');
+    }
+
+    final reviewedUser = AppUser(
+      name: account.user.name,
+      email: account.user.email,
+      role: account.user.role,
+      phone: account.user.phone,
+      storeName: account.user.storeName,
+      location: account.user.location,
+      approvalStatus: approve
+          ? TenantApprovalStatus.approved
+          : TenantApprovalStatus.rejected,
+    );
+    _accounts[normalizedEmail] = _LocalAccount(
+      user: reviewedUser,
+      password: account.password,
+    );
+    notifyListeners();
+  }
+
   static String _normalizeEmail(String email) => email.trim().toLowerCase();
 
   void logout() {
